@@ -17,6 +17,12 @@ export default defineConfig({
     en: { label: 'English', link: 'https://vuejsx.dev/' },
   },
 
+  vite: {
+    build: {
+      chunkSizeWarningLimit: 7000,
+    },
+  },
+
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: '/logo.svg',
