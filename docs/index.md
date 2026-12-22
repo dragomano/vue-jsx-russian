@@ -1,14 +1,10 @@
 ---
-# https://vitepress.dev/reference/default-theme-home-page
 layout: home
 
 hero:
-  name: "Vue JSX Vapor"
-  text: "Типобезопасность, удобство, скорость"
-  tagline: Vue JSX с поддержкой Vapor Mode
-  image:
-    src: /logo.svg
-    alt: Vue JSX Vapor
+  name: 'Vue JSX'
+  text: 'Быстрый JSX с компиляцией'
+  tagline: Поддерживает Virtual DOM и Vapor Mode
   actions:
     - theme: brand
       text: Начать
@@ -18,27 +14,22 @@ hero:
       link: /tutorial/step-1
 
 features:
-  - icon: ⚒️
-    title: Директивы
-    details: Полная поддержка всех встроенных директив Vue в синтаксисе JSX.
-  - icon: ✨
-    title: Макросы
-    details: Поддерживает большинство макросов Vue, оптимизированных для JSX.
-  - icon: 🦾
-    title: Типобезопасность
-    details: Поддержка плагина Volar через установку TS Macro (плагина для VSCode).
   - icon: ⚡️
     title: Высокая производительность
-    details: Обеспечивает такую же производительность, как и Vue Vapor!
+    details: Переносит оптимизации компилятора Vue в JSX, чтобы код в рантайме работал эффективнее.
+  - icon: 💨
+    title: Режим Vapor
+    details: Компилирует JSX в режиме Vapor с точечными реактивными обновлениями.
   - icon: 🦀
     title: Компилятор на Rust
-    details: Работает на базе Oxc; в 35 раз быстрее Babel (Virtual DOM) и в 50 раз быстрее (Vapor).
-  - icon: ⚙️
-    title: Интеграция с ESLint
-    details: Включает плагин ESLint для автоматического форматирования директив и макросов.
+    details: Работает на базе Oxc, в 30 раз быстрее Babel для Virtual DOM и в 50 раз быстрее для Vapor.
+  - icon: 🦾
+    title: Типобезопасность
+    details: Нативная поддержка TypeScript 7.0 с автоматическим выводом типов пропсов, ref и дочерних элементов JSX-компонентов.
 ---
 
 ## Производительность компилятора {#compiler-benchmark}
+
 <script setup>
 import PerformanceChart from './.vitepress/theme/components/PerformanceChart.vue'
 </script>

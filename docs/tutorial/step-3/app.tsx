@@ -1,8 +1,10 @@
-export default () => {
+import { defineComponent } from 'vue'
+
+export default defineComponent(() => {
   const titleClass = 'title'
-  return (
+  return () => (
     <>
-      <h1>Заставь меня покраснеть</h1>
+      <h1>Сделай меня красным</h1>
 
       <style>{`
         .title {
@@ -11,4 +13,4 @@ export default () => {
       `}</style>
     </>
   )
-}
+})

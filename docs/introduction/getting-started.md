@@ -1,88 +1,50 @@
 # Начало работы {#getting-started}
 
-Vue JSX Vapor — это компилятор Vue JSX, вдохновлённый компилятором Vue, написанный на Rust 🦀 и использующий Oxc. Он поддерживает генерацию кода как для Virtual DOM, так и для Vapor Mode.
+Vue JSX — высокопроизводительный JSX-компилятор для Vue, написанный на Rust и работающий на базе Oxc. По умолчанию он генерирует код Vue Virtual DOM, а при необходимости может генерировать и код для Vapor Mode.
 
-Предполагается, что вы уже знакомы с основами Vue.
+Это руководство предполагает, что читатель знаком с Vue и Vite.
 
-## Предварительные требования {#prerequisites}
+## Требования {#requirements}
 
-- Для **Vapor Mode** требуется Vue 3.6 или новее. Если проект использует только Virtual DOM (режим совместимости), достаточно Vue 3.0+.
-- Если вы планируете использовать директивы или макросы, рекомендуется установить расширение [TS Macro](https://marketplace.visualstudio.com/items?itemName=zhiyuanzmj.vscode-ts-macro) для VSCode. Оно подключает плагин Volar для TSX. Кроме того, для проверки типов используйте `@ts-macro/tsc` вместо `tsc`:
-
-  ```json
-  // package.json
-  {
-    "scripts": {
-      "typecheck": "tsmc --noEmit"
-    }
-  }
-  ```
+- Режим Virtual DOM поддерживает Vue 3.
+- Режим Vapor требует Vue 3.6 или новее.
 
 ## Установка {#installation}
 
 ```bash
 # Плагин
-pnpm add vue-jsx-vapor
+pnpm add vue-jsx
 
 # Рантайм
-pnpm add vue@3.6.0-rc.18
+pnpm add vue@3.6.0-rc.20
 ```
 
-## Настройка {#configuration}
-
-::: code-group
+## Настройка Vite {#vite-configuration}
 
 ```ts [vite.config.ts]
 import { defineConfig } from 'vite'
-import vueJsxVapor from 'vue-jsx-vapor/vite'
+import vueJsx from 'vue-jsx/vite'
 
 export default defineConfig({
-  plugins: [
-    vueJsxVapor({
-      macros: true,
-    }),
-  ],
+  plugins: [vueJsx()],
 })
 ```
 
-:::
+Такая конфигурация компилирует обычные файлы `.jsx` и `.tsx` в Vue Virtual DOM. Обратитесь к разделу [Режим Vapor](./interop), когда нужен вывод Vapor.
 
 ## Настройка TypeScript {#typescript-configuration}
 
-### tsconfig.json
-
-```json
+```json [tsconfig.json]
 {
   "compilerOptions": {
     "jsx": "preserve",
-    "jsxImportSource": "vue-jsx-vapor"
+    "jsxImportSource": "vue-jsx"
   }
 }
 ```
 
-### Плагин Volar {#volar-plugin}
+`jsxImportSource` определяет типы JSX и объявления автоматического рантайма JSX.
 
-Расширение TS Macro для VSCode автоматически подключает `vue-jsx-vapor/volar`, анализируя файл `vite.config.ts`. Оно использует ту же конфигурацию, что и плагин `vue-jsx-vapor/vite`, поэтому вручную настраивать `ts-macro.config.ts` не требуется.
+По умолчанию глобальное пространство имён `JSX` отсутствует. Чтобы использовать эти типы в позициях типа, восстановить глобальное пространство имён `JSX` или расширить типы через дополнение модуля, обратитесь к разделу [Настройка TypeScript](../typescript/configuration).
 
-::: details Ручная настройка
-
-::: code-group
-
-```ts [ts-macro.config.ts]
-import vueJsxVapor from 'vue-jsx-vapor/volar'
-
-export default {
-  plugins: [
-    vueJsxVapor({
-      macros: true,
-    }),
-  ],
-}
-```
-
-:::
-
-## Стартовые шаблоны {#starter-templates}
-
-- [vitesse-jsx-vapor](https://github.com/zhiyuanzmj/vitesse-jsx-vapor) — готовый шаблон с преднастроенной конфигурацией
-- [vue-jsx-vapor-ssr](https://github.com/zhiyuanzmj/vue-jsx-vapor-ssr) — пример проекта с SSR
+Дополнительные синтаксические преобразования и поддержка типов для них описаны в разделах [Макросы](../features/macros) и [Директивы](../features/directives).

@@ -3,9 +3,7 @@ allowBuilds:
   vue-demi: true
 
 minimumReleaseAgeExclude:
-  - '@vue-jsx-vapor/*'
-  - vue-jsx-vapor@3.2.19 || 3.2.22 || 3.2.26
+  - '@vue-jsx/*'
+  - vue-jsx@3.3.0-rc.8
   - chart.js@4.6.3
-
-overrides:
-  vue: 3.6.0-rc.1
+  - vite@8.4.5

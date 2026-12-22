@@ -1,14 +1,13 @@
-import { transformerTwoslash } from '@shikijs/vitepress-twoslash'
-import { createTwoslasher } from '@ts-macro/twoslash'
 import { defineConfig } from 'vitepress'
-import vueJsxVapor from 'vue-jsx-vapor/volar'
+import { createTwoslasher, transformerTwoslash } from './twoslash.ts'
+import vueJsx from 'vue-jsx/volar'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'Vue JSX Vapor',
-  description: 'Vue JSX Vapor',
+  title: 'Vue JSX',
+  description: 'Высокопроизводительный компилятор Vue JSX на базе Oxc',
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
-  base: '/vue-jsx-vapor-russian/',
+  base: '/vue-jsx-russian/',
   locales: {
     root: {
       label: 'Русский',
@@ -30,11 +29,12 @@ export default defineConfig({
       { text: 'Главная', link: '/' },
       {
         text: 'Возможности',
-        link: '/features/directives',
+        link: '/features/components',
         activeMatch: 'features',
       },
+      { text: 'Блог', link: '/blog/', activeMatch: '/blog/' },
       { text: 'Практикум', link: '/tutorial/step-1', activeMatch: 'tutorial' },
-      { text: 'Песочница', link: 'https://repl.zmjs.dev/vuejs/vue-jsx-vapor' },
+      { text: 'Песочница', link: 'https://repl.vuejsx.dev/' },
     ],
 
     search: {
@@ -92,6 +92,25 @@ export default defineConfig({
     skipToContentLabel: 'Перейти к содержимому',
 
     sidebar: {
+      '/blog/': [
+        {
+          text: 'Vue JSX 3.3',
+          items: [
+            {
+              text: 'Virtual DOM',
+              link: '/blog/vdom',
+            },
+            {
+              text: 'Режим Vapor',
+              link: '/blog/vapor',
+            },
+            {
+              text: 'Вывод типов',
+              link: '/blog/type-inference',
+            },
+          ],
+        },
+      ],
       '/': [
         {
           text: 'Введение',
@@ -101,7 +120,11 @@ export default defineConfig({
               link: '/introduction/getting-started',
             },
             {
-              text: 'Совместимость',
+              text: 'Опции',
+              link: '/introduction/options',
+            },
+            {
+              text: 'Режим Vapor',
               link: '/introduction/interop',
             },
             {
@@ -115,8 +138,29 @@ export default defineConfig({
           ],
         },
         {
+          text: 'TypeScript',
+          items: [
+            {
+              text: 'Конфигурация',
+              link: '/typescript/configuration',
+            },
+            {
+              text: 'Типы компонентов',
+              link: '/typescript/component-types',
+            },
+            {
+              text: 'Плагин Volar',
+              link: '/typescript/volar',
+            },
+          ],
+        },
+        {
           text: 'Возможности',
           items: [
+            {
+              text: 'Компоненты',
+              link: '/features/components',
+            },
             {
               text: 'Директивы',
               link: '/features/directives',
@@ -126,8 +170,8 @@ export default defineConfig({
               link: '/features/macros',
             },
             {
-              text: 'useRef',
-              link: '/features/use-ref',
+              text: 'Пользовательские элементы',
+              link: '/features/custom-elements',
             },
           ],
         },
@@ -155,6 +199,7 @@ export default defineConfig({
             { text: '12. Двусторонняя привязка', link: '/tutorial/step-12/' },
             { text: '13. Динамический компонент', link: '/tutorial/step-13/' },
             { text: '14. HyperScript', link: '/tutorial/step-14/' },
+            { text: '15. Пользовательские элементы', link: '/tutorial/step-15/' },
           ],
         },
         { text: 'Вы сделали это!', link: '/tutorial/step-done/' },
@@ -163,7 +208,7 @@ export default defineConfig({
 
     socialLinks: [
       { icon: 'discord', link: 'https://discord.gg/hMnyhpJH' },
-      { icon: 'github', link: 'https://github.com/vuejs/vue-jsx-vapor' },
+      { icon: 'github', link: 'https://github.com/vuejs/vue-jsx' },
     ],
   },
   markdown: {
@@ -173,12 +218,11 @@ export default defineConfig({
         twoslasher: createTwoslasher({
           compilerOptions: {
             jsx: 1,
-            jsxImportSource: 'vue-jsx-vapor',
+            jsxImportSource: 'vue-jsx',
             baseUrl: undefined,
-            customConditions: ['jsx-vapor-dev'],
           },
           tsmCompilerOptions: {
-            plugins: [vueJsxVapor({ macros: true })],
+            plugins: [vueJsx({ macros: true })],
           },
         }),
       }) as any,

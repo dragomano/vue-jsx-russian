@@ -1,116 +1,82 @@
-# Совместимость {#interop}
+# Режим Vapor {#vapor-mode}
 
-`vue-jsx-vapor` обеспечивает бесшовную совместимость между режимами рендеринга Virtual DOM и Vapor DOM. Если параметр `interop` установлен в `true`, JSX-код внутри `defineVaporComponent` компилируется в Vapor DOM, а JSX-код вне `defineVaporComponent` — в Virtual DOM.
+По умолчанию Vue JSX компилирует обычный JSX в Vue Virtual DOM. Vapor — необязательный режим вывода, который требует Vue 3.6 или новее.
 
-## Встраивание компонентов Vapor в Virtual DOM {#embedding-vapor-components-in-virtual-dom}
+## Включение Vapor глобально {#enable-vapor-globally}
 
-[Песочница](https://repl.zmjs.dev/vuejs/vapor-in-virtual-dom)
-
-::: code-group
+Установите `vapor: true`, когда приложение полностью построено на Vapor:
 
 ```ts [vite.config.ts]
 import { defineConfig } from 'vite'
-import vueJsxVapor from 'vue-jsx-vapor/vite'
+import vueJsx from 'vue-jsx/vite'
 
 export default defineConfig({
   plugins: [
-    vueJsxVapor({
-      interop: true,
+    vueJsx({
+      vapor: true,
     }),
   ],
 })
 ```
+
+Подключайте корневой компонент через `createVaporApp`:
+
+```ts [main.ts]
+import { createVaporApp } from 'vue'
+import App from './App.tsx'
+
+createVaporApp(App).mount('#app')
+```
+
+## Постепенное включение {#opt-in-incrementally}
+
+Включать Vapor для всего проекта не обязательно. При значении `vapor: false` по умолчанию компилятор включает Vapor для:
+
+- файлов, оканчивающихся на `.vapor.jsx` или `.vapor.tsx`;
+- JSX, принадлежащих `defineVaporComponent` или `defineVaporCustomElement`.
+
+```tsx
+import { defineVaporComponent } from 'vue'
+
+export const Counter = defineVaporComponent((props: { count: number }) => {
+  return <button>{props.count}</button>
+})
+```
+
+Обычные компоненты и файлы продолжают компилироваться в Virtual DOM.
+
+## Смешивание режимов отрисовки {#mixing-rendering-modes}
+
+Подключайте `vaporInteropPlugin` из Vue, когда дерево компонентов пересекает границу между компонентами Virtual DOM и Vapor.
+
+### Vapor внутри приложения на Virtual DOM {#vapor-inside-a-virtual-dom-app}
 
 ```ts [main.ts]
 import { createApp, vaporInteropPlugin } from 'vue'
 import App from './App.tsx'
+
 createApp(App).use(vaporInteropPlugin).mount('#app')
 ```
 
-```tsx [App.tsx] twoslash
-import {
-  computed,
-  defineComponent,
-  defineVaporComponent,
-  ref,
-} from 'vue'
-import { useRef } from 'vue-jsx-vapor'
+Оставьте `vapor` в значении по умолчанию `false`, а для поддерева Vapor используйте `defineVaporComponent` или файл `.vapor.tsx`.
 
-const Comp = defineVaporComponent(({ count = 0 }) => {
-  defineExpose({
-    double: computed(() => count * 2),
-  })
-  return <span> x 2 = </span>
-})
-
-export default defineComponent(() => {
-  const count = ref(1)
-  const compRef = useRef()
-  return () => (
-    <>
-      <input v-model={count.value} />
-      <Comp count={count.value} ref={compRef}></Comp>
-      {compRef.value?.double}
-    </>
-  )
-})
-```
-
-:::
-
-## Встраивание компонентов Virtual DOM в Vapor {#embedding-virtual-dom-components-in-vapor}
-
-[Песочница](https://repl.zmjs.dev/vuejs/virtual-dom-in-vapor)
-
-::: code-group
-
-```ts [vite.config.ts]
-import { defineConfig } from 'vite'
-import vueJsxVapor from 'vue-jsx-vapor/vite'
-
-export default defineConfig({
-  plugins: [
-    vueJsxVapor({
-      macros: true,
-      interop: true,
-    }),
-  ],
-})
-```
+### Virtual DOM внутри приложения на Vapor {#virtual-dom-inside-a-vapor-app}
 
 ```ts [main.ts]
 import { createVaporApp, vaporInteropPlugin } from 'vue'
-import App from './App.tsx'
+import App from './App.vapor.tsx'
+
 createVaporApp(App).use(vaporInteropPlugin).mount('#app')
 ```
 
-```tsx [App.tsx] twoslash
-import {
-  computed,
-  defineComponent,
-  defineVaporComponent,
-  ref,
-} from 'vue'
-import { useRef } from 'vue-jsx-vapor'
+Размещайте компоненты Virtual DOM в обычных файлах и определяйте их через `defineComponent`.
 
-const Comp = defineVaporComponent(({ count = 0 }) => {
-  defineExpose({
-    double: computed(() => count * 2),
-  })
-  return <span> x 2 = </span>
-})
+## Вспомогательные функции рантайма Vapor {#vapor-runtime-helpers}
 
-export default defineComponent(() => {
-  const count = ref(1)
-  const compRef = useRef()
-  return () => (
-    <>
-      <input v-model={count.value}/>
-      <Comp count={count.value} ref={compRef}></Comp>
-      {compRef.value?.double}
-    </>
-  )
-})
+Точка входа `vue-jsx/vapor` предоставляет вспомогательные функции Vapor под привычными именами:
+
+```ts
+import { For, KeepAlive, Teleport, Transition, TransitionGroup, h } from 'vue-jsx/vapor'
 ```
 
-:::
+Эта точка входа меняет только импорты рантайма. Компиляция по-прежнему определяется опцией `vapor`, именем файла или границей компонента Vapor.

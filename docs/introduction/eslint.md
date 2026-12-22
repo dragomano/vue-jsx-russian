@@ -1,22 +1,20 @@
 # ESLint
 
-Плагин ESLint для `vue-jsx-vapor`, который предоставляет автоматическое форматирование кода для директив и макросов.
+Плагин ESLint для `vue-jsx`, который предоставляет автоматическое форматирование кода для директив и макросов.
 
 ## Установка {#installation}
 
 ```sh
-pnpm add @vue-jsx-vapor/eslint
+pnpm add @vue-jsx/eslint
 ```
 
 ## Конфигурация {#configuration}
 
 ```ts
 // eslint.config.ts
-import vueJsxVapor from '@vue-jsx-vapor/eslint'
+import vueJsx from '@vue-jsx/eslint'
 
-export default [
-  vueJsxVapor()
-]
+export default [vueJsx()]
 ```
 
 ## Правила {#rules}
@@ -26,14 +24,14 @@ export default [
 Форматирует стили внутри макроса `defineStyle` с помощью Prettier.
 
 ```ts twoslash
-import vueJsxVapor from '@vue-jsx-vapor/eslint'
+import vueJsx from '@vue-jsx/eslint'
 
 export default [
-  vueJsxVapor({
+  vueJsx({
     rules: {
-      'vue-jsx-vapor/define-style': [1, { tabWidth: 2 }]
-    }
-  })
+      'vue-jsx/define-style': [1, { tabWidth: 2 }],
+    },
+  }),
 ]
 ```
 
@@ -42,17 +40,20 @@ export default [
 Модифицированная версия [@stylistic/jsx/jsx-sort-props](https://v4.eslint.style/rules/jsx/jsx-sort-props) с поддержкой пользовательских параметров `reservedFirst` и `reservedLast`.
 
 ```ts twoslash
-import vueJsxVapor from '@vue-jsx-vapor/eslint'
+import vueJsx from '@vue-jsx/eslint'
 
 export default [
-  vueJsxVapor({
+  vueJsx({
     rules: {
-      'vue-jsx-vapor/jsx-sort-props': [2, {
-        reservedFirst: ['v-if', 'v-for'],
-        reservedLast: ['v-slot'],
-      }]
-    }
-  })
+      'vue-jsx/jsx-sort-props': [
+        2,
+        {
+          reservedFirst: ['v-if', 'v-for'],
+          reservedLast: ['v-slot'],
+        },
+      ],
+    },
+  }),
 ]
 ```
 

@@ -9,10 +9,10 @@ next: false
 <script setup>
 import appCode from './app.tsx?raw'
 import appSolvedCode from './app-solved.tsx?raw'
-import appInteropCode from './app-interop.tsx?raw'
-import appInteropSolvedCode from './app-interop-solved.tsx?raw'
+import appVaporCode from './app-vapor.tsx?raw'
+import appVaporSolvedCode from './app-vapor-solved.tsx?raw'
 import appMacrosSolvedCode from './app-macros-solved.tsx?raw'
-import appInteropMacrosSolvedCode from './app-interop-macros-solved.tsx?raw'
+import appVaporMacrosSolvedCode from './app-vapor-macros-solved.tsx?raw'
 import { getDefaultFiles } from '../template'
 import { ref } from 'vue'
 
@@ -20,20 +20,20 @@ const files = ref(getDefaultFiles())
 const apps  = {
   app: { 'src/App.tsx': appCode },
   solved: { 'src/App.tsx': appSolvedCode },
-  interop: { 'src/App.tsx': appInteropCode },
-  interopSolved: { 'src/App.tsx': appInteropSolvedCode },
+  vapor: { 'src/App.tsx': appVaporCode },
+  vaporSolved: { 'src/App.tsx': appVaporSolvedCode },
   macros: { 'src/App.tsx': appCode },
   macrosSolved: { 'src/App.tsx': appMacrosSolvedCode },
-  interopMacros: { 'src/App.tsx': appInteropCode },
-  interopMacrosSolved: { 'src/App.tsx': appInteropMacrosSolvedCode}
+  vaporMacros: { 'src/App.tsx': appVaporCode },
+  vaporMacrosSolved: { 'src/App.tsx': appVaporMacrosSolvedCode}
 }
 </script>
 
 <jsx-repl :files :apps prev="/tutorial/step-5/" next="/tutorial/step-7">
 
-Если производительность не является критичной, для отображения списка можно использовать `map(...)`.
+Vue JSX поддерживает отрисовку списков с помощью `map()`:
 
-```jsx
+```tsx
 <ul>
   {todos.map((todo) => {
     return <li key={todo.id}>{todo.text}</li>
@@ -41,22 +41,42 @@ const apps  = {
 </ul>
 ```
 
-## Директива `v-for`
+Этот привычный подход подходит для большинства небольших или простых списков. Для часто обновляемых списков или сценариев, чувствительных к производительности, используйте компонент списка, предусмотренный для каждого режима отрисовки.
 
-Для отображения списка также можно использовать директиву `v-for`, которая обеспечивает такую же производительность, как и шаблоны Vue.
+## Virtual DOM {#virtual-dom}
 
-```jsx
-<ul>
-  <li v-for={todo in todos} key={todo.id}>
-    {todo.text}
-  </li>
+Используйте `For` с Virtual DOM:
+
+```tsx
+import { For } from 'vue-jsx'
+
+;<ul>
+  <For in={todos}>{(todo) => <li key={todo.id}>{todo.text}</li>}</For>
 </ul>
 ```
 
-Здесь `todo` — это локальная переменная, представляющая текущий элемент массива, по которому выполняется итерация. Она доступна только для элемента с директивой `v-for` и его содержимого, подобно переменной в области видимости функции.
+Слот получает текущий элемент и его индекс. Задайте возвращаемому корневому узлу стабильный `key`, так же как при использовании `map()`.
 
-Обратите внимание, что каждому объекту `todo` также присваивается уникальный идентификатор, который привязывается к специальному атрибуту `key` каждого элемента `<li>`. Атрибут `key` позволяет Vue правильно сопоставлять и перемещать элементы `<li>` в соответствии с положением соответствующих объектов в массиве.
+## Режим Vapor {#vapor-mode}
 
-Сейчас у нас есть простой список дел, в котором отображается только один элемент. Попробуйте вывести все элементы списка, чтобы всё работало правильно!
+В режиме Vapor используйте `VaporFor`:
+
+```tsx
+import { VaporFor } from 'vue-jsx'
+
+;<ul>
+  <VaporFor in={todos}>
+    {(todo, index) => (
+      <li>
+        {todo.text} по индексу {index.value}
+      </li>
+    )}
+  </VaporFor>
+</ul>
+```
+
+`VaporFor` управляет каждым элементом как независимым блоком. Его индекс — это shallow ref, поэтому в JavaScript его нужно читать через `index.value`. По умолчанию в качестве ключа используется сам элемент; укажите `getKey={(todo) => todo.id}`, если список может заменять элементы новыми объектами.
+
+Сейчас список дел отображает только первый элемент. Замените этот временный код подходящим компонентом списка и выведите все элементы.
 
 </jsx-repl>

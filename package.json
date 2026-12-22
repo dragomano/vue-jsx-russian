@@ -1,26 +1,27 @@
 {
   "name": "docs",
-  "type": "module",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vitepress dev docs",
     "build": "vitepress build docs",
     "preview": "vitepress preview docs"
   },
   "dependencies": {
-    "@vue-jsx-vapor/eslint": "^3.2.32",
     "@vue/theme": "^2.4.0",
     "chart.js": "^4.6.3",
     "chartjs-plugin-datalabels": "^2.2.0",
     "jsx-repl": "0.0.20",
-    "vue": "3.6.0-rc.18",
-    "vue-jsx-vapor": "^3.2.32"
+    "vue": "3.6.0-rc.19",
+    "vue-jsx": "^3.3.0-rc.8"
   },
   "devDependencies": {
-    "@shikijs/vitepress-twoslash": "^4.6.0",
-    "@ts-macro/twoslash": "^0.0.5",
-    "@types/node": "^26.6.11",
-    "vite": "^8.4.1",
+    "@shikijs/vitepress-twoslash": "^4.7.0",
+    "@ts-macro/twoslash": "0.0.5",
+    "@types/node": "^26.6.12",
+    "@vue-jsx/eslint": "3.3.0-rc.8",
+    "oxc-minify": "0.161.0",
+    "vite": "^8.4.5",
     "vitepress": "2.0.0-alpha.21"
   }
 }

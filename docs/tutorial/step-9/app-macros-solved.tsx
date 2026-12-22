@@ -1,13 +1,13 @@
-import { ref } from 'vue'
+import { defineComponent, ref } from 'vue'
 
-const Comp = () => {
+const Comp = defineComponent(() => {
   const slots = defineSlots({
     default: () => <>Резервный контент</>,
   })
-  return <slots.default />
-}
+  return () => <slots.default />
+})
 
-export default () => {
+export default defineComponent(() => {
   const msg = ref('из родительского компонента')
-  return <Comp>{msg.value}</Comp>
-}
+  return () => <Comp>{msg.value}</Comp>
+})

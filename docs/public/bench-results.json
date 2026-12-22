@@ -12,7 +12,7 @@
     "multiplierText": "35.2x"
   },
   {
-    "name": "vue-jsx-vapor",
+    "name": "vue-jsx",
     "babel": 101,
     "oxc": 5400,
     "multiplierText": "53.5x"

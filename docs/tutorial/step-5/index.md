@@ -9,10 +9,10 @@ next: false
 <script setup>
 import appCode from './app.tsx?raw'
 import appSolvedCode from './app-solved.tsx?raw'
-import appInteropCode from './app-interop.tsx?raw'
-import appInteropSolvedCode from './app-interop-solved.tsx?raw'
+import appVaporCode from './app-vapor.tsx?raw'
+import appVaporSolvedCode from './app-vapor-solved.tsx?raw'
 import appMacrosSolvedCode from './app-macros-solved.tsx?raw'
-import appInteropMacrosSolvedCode from './app-interop-macros-solved.tsx?raw'
+import appVaporMacrosSolvedCode from './app-vapor-macros-solved.tsx?raw'
 import { getDefaultFiles } from '../template'
 import { ref } from 'vue'
 
@@ -20,23 +20,23 @@ const files = ref(getDefaultFiles())
 const apps  = {
   app: { 'src/App.tsx': appCode },
   solved: { 'src/App.tsx': appSolvedCode },
-  interop: { 'src/App.tsx': appInteropCode },
-  interopSolved: { 'src/App.tsx': appInteropSolvedCode },
+  vapor: { 'src/App.tsx': appVaporCode },
+  vaporSolved: { 'src/App.tsx': appVaporSolvedCode },
   macros: { 'src/App.tsx': appCode },
   macrosSolved: { 'src/App.tsx': appMacrosSolvedCode },
-  interopMacros: { 'src/App.tsx': appInteropCode },
-  interopMacrosSolved: { 'src/App.tsx': appInteropMacrosSolvedCode}
+  vaporMacros: { 'src/App.tsx': appVaporCode },
+  vaporMacrosSolved: { 'src/App.tsx': appVaporMacrosSolvedCode}
 }
 </script>
 
 <jsx-repl :files :apps prev="/tutorial/step-4/" next="/tutorial/step-6/">
 
-Для управления отображением можно использовать тернарный оператор `{ a ? b : c }` или логические выражения `{ a && b }`.
+Для управления отображением можно использовать тернарный оператор `{ a ? b : c }` или логические выражения `{ a && b }`:
 
 ```jsx
 <>
-  { toggle ? <h1>Заголовок</h1> : null }
-  { toggle && <h1>Заголовок</h1> }
+  {toggle ? <h1>Заголовок</h1> : null}
+  {toggle && <h1>Заголовок</h1>}
 </>
 ```
 
@@ -52,6 +52,6 @@ const apps  = {
 </>
 ```
 
-Сейчас в демонстрации одновременно отображаются оба элемента `<h1>`. Сделайте так, чтобы на странице отображался только один из них.
+Сейчас в демонстрации одновременно отображаются оба элемента `<h1>`. Сделайте так, чтобы на странице отображался только один `<h1>`.
 
 </jsx-repl>

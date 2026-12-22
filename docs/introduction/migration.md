@@ -1,226 +1,110 @@
 # Руководство по миграции {#migration-guide}
 
-## Миграция с `vue-jsx` {#migrating-from-vue-jsx}
+## Миграция с `vue-jsx-vapor` {#from-vue-jsx-vapor}
 
-### Основные отличия {#key-differences}
+Версия 3.3 переносит основной пакет в `vue-jsx` и меняет вывод компилятора
+по умолчанию на Virtual DOM.
 
-1. **Определение компонентов**: Для компонентов Vapor используйте `defineVaporComponent` вместо `defineComponent`. В отличие от `defineComponent`, функция `setup` в `defineVaporComponent` возвращает непосредственно JSX, а не функцию рендеринга.
+### Переименование пакета {#rename-the-package}
 
-2. **Соглашения об именовании**: Имена пропсов и компонентов, записанные через дефис, не преобразуются автоматически в camelCase. Используйте camelCase во всей кодовой базе.
-
-3. **Синтаксис `v-model`**: Выражения-массивы не поддерживаются в `v-model`. Вместо этого используйте явный синтаксис модификаторов:
-
-   ```tsx
-   <>
-     {/* ❌ Не поддерживается */}
-     <input v-model={[foo, ['trim']]} />
-
-     {/* ✅ Используйте такой вариант */}
-     <input v-model:$name$_trim={foo} />
-   </>
-   ```
-
-4. **Директива `v-models`**: Директива `v-models` не поддерживается. Вместо неё объявляйте каждую привязку `v-model` отдельно.
-
-5. **Деструктуризация пропсов**:
-
-> [!CAUTION]
-> Деструктуризация пропсов в функциональном компоненте нарушает реактивность, поскольку после деструктуризации значения становятся статическими снимками.
-
-```tsx
-function Comp({ foo }) {
-  return <div>{foo}</div>
-}
-
-export default () => {
-  const foo = ref('foo')
-  return <Comp foo={foo.value} />
-}
+```diff
+- pnpm add vue-jsx-vapor
++ pnpm add vue-jsx
 ```
 
-#### Решения {#solutions}
+Обновите импорты плагина и рантайма типов:
 
-**Вариант 1:** Передавайте сам `ref`, а не его значение:
-
-```tsx
-function Comp({ foo }) {
-  return <div>{foo.value}</div>
-}
-
-export default () => {
-  const foo = ref('foo')
-  return <Comp foo={foo} />
-}
+```diff
+- import vueJsxVapor from 'vue-jsx-vapor/vite'
++ import vueJsx from 'vue-jsx/vite'
 ```
 
-**Вариант 2:** Включите макросы и оберните компонент в `defineVaporComponent`:
-
-- Конфигурация
-
-  ```ts {7}
-  // vite.config.ts
-  import vueJsxVapor from 'vue-jsx-vapor/vite'
-
-  export default defineConfig({
-    plugins: [
-      vueJsxVapor({
-        macros: true,
-      }),
-    ],
-  })
-  ```
-
-- Использование
-
-  ```tsx
-  import { defineVaporComponent, ref } from 'vue'
-
-  const Comp = defineVaporComponent(({ foo }) => {
-    return <>{foo}</>
-  })
-  // Компилируется в:
-  const Comp = defineVaporComponent(
-    (_props) => {
-      return <>{_props.foo}</>
-    },
-    { props: ['foo'] },
-  )
-
-  export default () => {
-    const foo = ref('foo')
-    return <Comp foo={foo.value} />
+```diff
+{
+  "compilerOptions": {
+-   "jsxImportSource": "vue-jsx-vapor"
++   "jsxImportSource": "vue-jsx"
   }
-  ```
-
-## Миграция с React {#migrating-from-react}
-
-Для автоматической миграции рекомендуется использовать [eslint-plugin-react2vue](https://github.com/zhiyuanzmj/eslint-plugin-react2vue), который преобразует React Hooks API в эквиваленты Vue Composition API.
-
-### `useState` → `ref`
-
-```ts
-// React
-const [foo, setFoo] = useState(count)
-console.log([foo, setFoo(1), setFoo])
-
-// Vue
-const foo = ref(0)
-console.log([foo.value, (foo.value = 1), (val) => (foo.value = val)])
+}
 ```
 
-### `useEffect` → `watchEffect`
+Сопутствующие пакеты со scope теперь называются `@vue-jsx/compiler`,
+`@vue-jsx/runtime`, `@vue-jsx/macros` и `@vue-jsx/eslint`.
+
+### Переименование префикса правил ESLint {#rename-the-eslint-rule-prefix}
+
+Плагин `@vue-jsx/eslint` регистрирует свои правила под префиксом `vue-jsx/`:
+
+```diff
+- 'vue-jsx-vapor/define-style': 'warn',
+- 'vue-jsx-vapor/jsx-sort-props': 'warn',
++ 'vue-jsx/define-style': 'warn',
++ 'vue-jsx/jsx-sort-props': 'warn',
+```
+
+### Выбор режима отрисовки {#choose-the-rendering-mode}
+
+Старый пакет компилировал в Vapor по умолчанию и использовал `interop: true` для
+смешанных проектов и проектов на Virtual DOM. Новый пакет по умолчанию
+компилирует в Virtual DOM:
 
 ```ts
-// React
-useEffect(() => {
-  console.log(foo)
-}, [foo])
+import vueJsx from 'vue-jsx/vite'
 
-// Vue
-watchEffect(() => {
-  console.log(foo)
+export default {
+  plugins: [vueJsx()],
+}
+```
+
+Чтобы сохранить поведение приложения, которое использовало вывод Vapor по
+умолчанию, добавьте `vapor: true`:
+
+```ts
+vueJsx({
+  vapor: true,
 })
 ```
 
-### `useMemo` → `computed`
+Удалите старую опцию `interop`. Чтобы переходить на Vapor постепенно, оставьте
+`vapor: false` и используйте `.vapor.tsx`, `.vapor.jsx`, `defineVaporComponent`
+или `defineVaporCustomElement`.
+
+### Обновление импортов рантайма Vapor {#update-vapor-runtime-imports}
+
+Псевдонимы Vapor, такие как `h`, `For` и `Transition`, доступны в `vue-jsx/vapor`:
 
 ```ts
-// React
-const double = useMemo(() => foo * 2, [foo])
-console.log({ double }, [double])
-
-// Vue
-const double = computed(() => foo * 2)
-console.log({ double: double.value }, [double.value])
+import { For, Transition, h } from 'vue-jsx/vapor'
 ```
 
-### Функциональные компоненты → `defineVaporComponent` {#functional-components-→-definevaporcomponent}
+### Проверка версии Vue {#check-the-vue-version}
 
-Макрос `defineVaporComponent` позволяет выполнять деструктуризацию `props` с сохранением полной реактивности:
+Вывод Virtual DOM работает с Vue 3. Вывод Vapor требует Vue 3.6 или новее.
 
-```tsx
-// React
-const Comp = ({ count = 1 }) => {
-  return <div>{count}</div>
-}
+## Миграция с Babel Vue JSX {#from-babel-vue-jsx}
 
-// Vue
-const Comp = defineVaporComponent(({ count = 1 }) => {
-  return <div>{count}</div>
-})
-```
+1. Замените `@vitejs/plugin-vue-jsx` (или эквивалентный плагин Babel) на
+   интеграцию `vue-jsx` для вашего бандлера.
+2. Установите `jsxImportSource` в `vue-jsx`.
+3. Начните с режима Virtual DOM по умолчанию, чтобы привычные контракты
+   компонентов Vue JSX остались знакомыми.
+4. Включите [Режим Vapor](./interop) отдельно, когда приложение будет готово к
+   семантике компонентов Vapor и Vue 3.6.
 
-### `children` → `defineSlots`
+Vue JSX поддерживает директивы Vue прямо в TSX. Различия в синтаксисе описаны
+на странице [Директивы](../features/directives).
 
-Замените использование свойства `children` на систему слотов Vue:
+## Замена глобальных типов JSX {#replace-global-jsx-types}
 
-```tsx
-// React
-const Comp = ({ children }) => {
-  return children
-}
-
-// Vue
-const Comp = () => {
-  const slots = defineSlots()
-  return <slots.default />
-}
-```
-
-### `useCallback`
-
-Система реактивности Vue устраняет необходимость в `useCallback`. Просто объявляйте функции напрямую:
+Пакет `vue-jsx` не регистрирует глобальное пространство имён `JSX`. Код, который
+ссылается на `JSX.Element`, `JSX.IntrinsicElements` и подобное в позициях типа,
+должен явно импортировать пространство имён:
 
 ```ts
-// React
-const callback = useCallback(() => {
-  console.log(foo)
-}, [foo])
-
-// Vue
-const callback = () => {
-  console.log(foo)
-}
+import type { JSX } from 'vue-jsx'
 ```
 
-### `forwardRef`
-
-Vue автоматически обрабатывает передачу `ref`. Удалите обёртку `forwardRef`:
-
-```tsx
-// React
-const Comp = forwardRef(({ count }, ref) => {
-  return <div>{count}</div>
-})
-
-// Vue
-const Comp = ({ count }) => {
-  return <div>{count}</div>
-}
-```
-
-### `useImperativeHandle` → `defineExpose`
-
-```tsx
-// React
-const Comp = ({ count, ref }) => {
-  useImperativeHandle(ref, () => {
-    return {
-      count: count * 2,
-    }
-  }, [count])
-  return <div>{count}</div>
-}
-
-// Vue
-const Comp = ({ count }) => {
-  defineExpose(
-    computed(() => {
-      return {
-        count: count * 2,
-      }
-    }),
-  )
-  return <div>{count}</div>
-}
-```
+Если в большой кодовой базе глобальное пространство имён `JSX` упоминается
+слишком часто, чтобы обновить всё сразу, его можно восстановить в файле
+`global.d.ts`. Готовый пример приведён в разделе
+[Настройка TypeScript](../typescript/configuration).

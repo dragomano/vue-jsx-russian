@@ -1,5 +1,9 @@
 {
   "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
   "include": [
     ".vitepress/**/*.ts",
     ".vitepress/**/*.d.ts",

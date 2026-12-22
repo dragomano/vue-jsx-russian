@@ -1,51 +1,37 @@
 # Макросы {#macros}
 
-Коллекция макросов, выполняемых при компиляции JSX. Эти макросы необходимо включить явно, установив опцию `macros` в значение `true`.
+Коллекция макросов, выполняемых на этапе компиляции JSX. По умолчанию макросы отключены, их нужно явно включить, установив опцию `macros` в значение `true`.
 
 ## Настройка {#setup}
 
-::: code-group
-
 ```ts {7} [vite.config.ts]
 import { defineConfig } from 'vite'
-import vueJsxVapor from 'vue-jsx-vapor/vite'
+import vueJsx from 'vue-jsx/vite'
 
 export default defineConfig({
   plugins: [
-    vueJsxVapor({
+    vueJsx({
       macros: true,
     }),
   ],
 })
 ```
 
-```ts {6} [ts-macro.config.ts]
-import vueJsxVapor from 'vue-jsx-vapor/volar'
-
-export default {
-  plugins: [
-    vueJsxVapor({
-      macros: true,
-    }),
-  ],
-}
-```
-
-:::
+Плагин `vue-jsx/volar` необязателен. Используйте его только тогда, когда нужна поддержка синтаксиса макросов в редакторе или при проверке типов, и держите его опции в соответствии с конфигурацией Vite. Настройка описана в разделе [Плагин Volar](../typescript/volar).
 
 ::: details Установка как отдельного плагина
 
 Также доступен отдельный плагин для использования в проектах с Virtual DOM.
 
 ```bash
-pnpm add @vue-jsx-vapor/macros -D
+pnpm add @vue-jsx/macros -D
 ```
 
 Конфигурация:
 
 ```ts
 // vite.config.ts
-import jsxMacros from '@vue-jsx-vapor/macros/vite'
+import jsxMacros from '@vue-jsx/macros/vite'
 
 export default {
   plugins: [jsxMacros()],
@@ -61,7 +47,7 @@ export default {
 ### Опции {#options}
 
 ```ts
-VueJsxVapor({
+VueJsx({
   defineComponent: {
     /**
      * @default ['defineComponent','defineVaporComponent']
@@ -111,9 +97,7 @@ import { defineComponent, useAttrs, withAsyncContext } from 'vue'
 defineComponent(
   async (props) => {
     let __temp, __restore
-    ;(([__temp, __restore] = withAsyncContext(() => nextTick())),
-      await __temp,
-      __restore())
+    ;(([__temp, __restore] = withAsyncContext(() => nextTick())), await __temp, __restore())
     const attrs = useAttrs()
     return () => (
       <div>
@@ -131,21 +115,19 @@ defineComponent(
 
 - Деструктурированные пропсы автоматически преобразуются обратно для сохранения реактивности.
 - Добавьте `!` к значению по умолчанию, чтобы пометить конкретный проп как обязательный.
-- Остаточные параметры в пропсах преобразуются в `useAttrs()`, а `inheritAttrs` по умолчанию имеет значение `false`.
+- Остаточные параметры в пропсах преобразуются в `useAttrs()`, а сгенерированные опции устанавливают `inheritAttrs: false`.
 
 ```tsx twoslash
 // @errors: 2322
 import { defineVaporComponent } from 'vue'
 
-const Comp = defineVaporComponent(
-  <T,>({ foo = undefined as T, bar = ''!, ...attrs }) => {
-    return (
-      <div>
-        <span {...attrs}>{foo}</span>
-      </div>
-    )
-  },
-)
+const Comp = defineVaporComponent(<T,>({ foo = undefined as T, bar = ''!, ...attrs }) => {
+  return (
+    <div>
+      <span {...attrs}>{foo}</span>
+    </div>
+  )
+})
 
 export default () => <Comp<string> foo={1} bar="bar" />
 ```
@@ -204,10 +186,7 @@ export default () => {
 import { ref } from 'vue'
 import { useModel } from '/vue-macros/jsx-macros/use-model'
 
-function Comp(_props: {
-  modelValue: string
-  'onUpdate:modelValue': (value: string) => any
-}) {
+function Comp(_props: { modelValue: string; 'onUpdate:modelValue': (value: string) => any }) {
   const modelValue = useModel<string>(_props, 'modelValue', { required: true })
   modelValue.value = 'foo'
   return <div>{modelValue.value}</div>
@@ -267,7 +246,7 @@ export default () => (
 Работает аналогично `defineExpose` в однофайловых компонентах Vue.
 
 ```tsx twoslash
-import { useRef } from 'vue-jsx-vapor'
+import { useRef } from 'vue-jsx'
 
 const Comp = <T,>({ foo = undefined as T }) => {
   defineExpose({
@@ -289,7 +268,7 @@ export default () => {
 
 ```tsx
 import { currentInstance } from 'vue'
-import { useRef } from 'vue-jsx-vapor'
+import { useRef } from 'vue-jsx'
 import { useExpose } from '/vue-macros/jsx-macros/use-expose'
 
 const Comp = ({ foo }) => {
@@ -305,10 +284,7 @@ const Comp = ({ foo }) => {
 ## defineStyle
 
 ```ts
-declare function defineStyle(
-  style: string,
-  options?: { scoped?: boolean },
-): void
+declare function defineStyle(style: string, options?: { scoped?: boolean }): void
 ```
 
 ### Возможности {#features-2}
